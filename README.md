@@ -1,1 +1,0 @@
-# bitminer-arena.
