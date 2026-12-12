@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitMiner Arena · Đấu trường Giáng Sinh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-deep: #071210;
+      --bg-card: rgba(14, 29, 26, 0.84);
+      --border-xmas: rgba(250, 204, 21, 0.28);
+      --gold: #facc15;
+      --gold-warm: #f59e0b;
+      --xmas-red: #ef4444;
+      --xmas-red-dark: #b91c1c;
+      --xmas-green: #22c55e;
+      --ice: #7dd3fc;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(250, 204, 21, 0.12), transparent 55%),
+        linear-gradient(160deg, #06100e 0%, #091716 55%, #050b0c 100%);
+      min-height: 100vh;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 0.65rem; color: var(--text-main);
+      position: relative;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* SNOWFALL LAYER */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.82);
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear infinite;
+      text-shadow: 0 0 8px rgba(125, 211, 252, 0.5);
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0.9; }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); opacity: 1; }
+      100% { transform: translateY(105vh) translateX(-14px) rotate(360deg); opacity: 0.25; }
+    }
+
+    /* FLOATING PARTICLES */
+    .floating-particle {
+      position: fixed;
+      font-weight: 800;
+      font-size: 0.85rem;
+      pointer-events: none;
+      z-index: 1500;
+      animation: floatUpFade 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -68px) scale(1.15); opacity: 0; }
+    }
+
+    /* GARLAND LIGHTS */
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.6rem;
+      margin-bottom: 0.85rem;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .bulb {
+      width: 9px; height: 9px; border-radius: 50%;
+      animation: bulbBlink 1.6s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #facc15; box-shadow: 0 0 10px #facc15; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.2s; }
+    @keyframes bulbBlink {
+      0% { opacity: 0.45; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .app-container {
+      width: 100%; max-width: 1460px; min-width: 0;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-xmas);
+      border-radius: 1.4rem; padding: 1rem;
+      box-shadow:
+        0 30px 70px -20px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(34, 197, 94, 0.14) inset;
+      position: relative; z-index: 10;
+    }
+
+    /* HEADER */
+    .header { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.9rem; min-width: 0; }
+    .logo { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .logo-icon {
+      background: linear-gradient(135deg, #ef4444, #facc15);
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; color: #0b120f;
+      box-shadow: 0 8px 20px -6px rgba(239, 68, 68, 0.65);
+      position: relative;
+    }
+    .logo-icon::after {
+      content: "🎄";
+      position: absolute;
+      top: -8px; right: -7px;
+      font-size: 0.85rem;
+      transform: rotate(15deg);
+    }
+    .logo h1 {
+      font-size: 1.25rem; font-weight: 900; letter-spacing: -0.4px;
+      background: linear-gradient(to right, #ffffff, #fde68a, #86efac);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .xmas-tag {
+      font-size: 0.65rem; font-weight: 800; padding: 0.2rem 0.55rem;
+      border-radius: 999px; background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex; flex-direction: row; justify-content: space-between;
+      align-items: center; gap: 0.45rem; width: 100%; flex-wrap: wrap; min-width: 0;
+    }
+
+    .player-tag {
+      display: flex; align-items: center; gap: 0.45rem;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(250,204,21,0.35);
+      border-radius: 60px; padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+      font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+      flex: 1 1 130px; overflow: hidden; min-width: 0;
+    }
+    .player-tag:hover { border-color: var(--gold); background: rgba(250,204,21,0.1); }
+    .avatar {
+      width: 27px; height: 27px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.72rem; color: #071210;
+    }
+    #headerName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .wallet-badge {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 60px; padding: 0.35rem 0.85rem; display: flex; align-items: center; gap: 0.4rem;
+      font-size: 0.82rem; font-weight: 600; max-width: 100%; min-width: 0;
+    }
+    .wallet-badge i { color: var(--gold); font-size: 0.9rem; flex-shrink: 0; }
+    .wallet-amount { font-weight: 800; color: #fff; font-size: 0.88rem; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(250,204,21,0.32);
+      width: 34px; height: 34px; border-radius: 50%; color: var(--gold);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all 0.2s; flex-shrink: 0; font-size: 0.85rem;
+    }
+    .icon-btn:hover { background: rgba(250,204,21,0.14); transform: scale(1.06); }
+    .icon-btn.muted { color: #64748b; border-color: rgba(255,255,255,0.12); }
+
+    /* GIFT EVENT BANNER */
+    .event-banner {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 0.6rem;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.32), rgba(22, 163, 74, 0.28), rgba(250, 204, 21, 0.25));
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      border-radius: 14px; padding: 0.65rem 0.9rem; margin-bottom: 0.9rem;
+      animation: giftPulse 1s infinite alternate;
+    }
+    .event-banner.active { display: flex; flex-wrap: wrap; }
+    @keyframes giftPulse {
+      from { box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+      to { box-shadow: 0 0 24px rgba(239, 68, 68, 0.5); }
+    }
+    .event-text { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #fef08a; }
+    .event-claim-btn {
+      background: linear-gradient(135deg, #ef4444, #facc15);
+      color: #071210; border: none; border-radius: 60px;
+      padding: 0.42rem 0.9rem; font-weight: 800; font-size: 0.75rem;
+      cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif;
+      box-shadow: 0 6px 15px -4px rgba(250, 204, 21, 0.6);
+    }
+
+    /* MAIN GRID */
+    .main-grid { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .col-stack { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+
+    /* MINING CARD */
+    .mining-card {
+      background: linear-gradient(155deg, rgba(20, 42, 37, 0.92), rgba(10, 20, 19, 0.96));
+      border-radius: 1.35rem; padding: 1.1rem;
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.85);
+      display: flex; flex-direction: column; transition: box-shadow 0.2s, transform 0.2s;
+      min-width: 0; position: relative;
+    }
+    .mining-card.block-explode { animation: explodeXmas 0.6s ease; }
+    @keyframes explodeXmas {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.8); }
+      35% { transform: scale(1.02); box-shadow: 0 0 35px 10px rgba(239, 68, 68, 0.45), 0 0 20px 5px rgba(250, 204, 21, 0.6); }
+      100% { transform: scale(1); box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.85); }
+    }
+
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 0.4rem; flex-wrap: wrap; }
+    .status-badge {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: rgba(34, 197, 94, 0.14); padding: 0.3rem 0.75rem; border-radius: 60px;
+      font-size: 0.72rem; font-weight: 700; color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.28); white-space: nowrap;
+    }
+    .status-badge.idle { background: rgba(250, 204, 21, 0.14); color: #facc15; border-color: rgba(250, 204, 21, 0.28); }
+    .status-badge.boost { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    .hashrate-badge {
+      font-size: 0.72rem; color: #cbd5e1; background: rgba(255, 255, 255, 0.04);
+      padding: 0.3rem 0.75rem; border-radius: 60px;
+      border: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap;
+    }
+    .hashrate-badge i { color: var(--gold); margin-right: 0.2rem; }
+
+    .core-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0.55rem 0 0.25rem; cursor: pointer; user-select: none; position: relative;
+    }
+    .santa-hat {
+      font-size: 1.5rem;
+      margin-bottom: -10px;
+      transform: rotate(-18deg);
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+      z-index: 2;
+    }
+    .big-btc i {
+      font-size: 4.3rem;
+      background: linear-gradient(135deg, #facc15, #f97316, #ef4444);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.42));
+      transition: transform 0.1s, filter 0.2s;
+    }
+    .core-stage:active .big-btc i { transform: scale(0.92); }
+    .mining-active .big-btc i { animation: floatXmas 2.2s ease-in-out infinite; }
+    .big-btc.flash i { filter: drop-shadow(0 0 55px #fef08a); -webkit-text-fill-color: #fff; }
+    @keyframes floatXmas {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .block-meta { text-align: center; font-size: 0.72rem; color: #cbd5e1; margin-top: 0.25rem; }
+
+    .progress-container {
+      background: rgba(5, 12, 11, 0.85); height: 11px; border-radius: 60px;
+      margin: 0.75rem 0 0.4rem; overflow: hidden; border: 1px solid rgba(250, 204, 21, 0.2);
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ef4444, #facc15, #22c55e, #facc15);
+      background-size: 240% 100%; border-radius: 60px;
+      animation: shimmerXmas 2s linear infinite;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+      transition: width 0.08s linear;
+    }
+    @keyframes shimmerXmas { 0% { background-position: 0% 0; } 100% { background-position: 240% 0; } }
+
+    .progress-stats { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); }
+    .progress-stats span:last-child { color: var(--gold); font-weight: 700; }
+
+    .action-buttons { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.85rem; }
+    .btn {
+      border: none; border-radius: 60px; padding: 0.72rem 0.9rem;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      font-family: 'Inter', sans-serif; flex: 1; min-width: 0;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff; box-shadow: 0 10px 18px -8px rgba(34, 197, 94, 0.65);
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12); color: #f8fafc;
+    }
+    .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); border-color: rgba(250, 204, 21, 0.4); }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-boost {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff; border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 10px 18px -8px rgba(239, 68, 68, 0.65);
+    }
+    .btn-boost:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-boost:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .disclaimer { font-size: 0.64rem; color: #64748b; margin-top: 0.8rem; line-height: 1.4; }
+
+    /* PANELS */
+    .panel-card {
+      background: linear-gradient(155deg, rgba(18, 37, 33, 0.92), rgba(9, 18, 17, 0.96));
+      border-radius: 1.35rem; padding: 1.1rem;
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.85);
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .panel-header h2 { font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+    .panel-header h2 i { color: var(--gold); }
+
+    .shop-item {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.65rem; border-radius: 12px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 0.5rem; transition: all 0.2s; min-width: 0;
+    }
+    .shop-item:last-child { margin-bottom: 0; }
+    .shop-item:hover { border-color: rgba(250,204,21,0.35); background: rgba(250,204,21,0.04); }
+    .shop-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(239,68,68,0.14); color: #fde047;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+      border: 1px solid rgba(250,204,21,0.25);
+    }
+    .shop-info { flex: 1; min-width: 0; }
+    .shop-name { font-size: 0.82rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .shop-lvl { font-size: 0.62rem; background: rgba(34,197,94,0.18); color: #86efac; padding: 0.1rem 0.42rem; border-radius: 4px; font-weight: 700; }
+    .shop-desc { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.15rem; }
+    .shop-btn {
+      padding: 0.45rem 0.65rem; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, #facc15, #f59e0b); color: #071210;
+      font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.68rem;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s; flex-shrink: 0; text-align: center;
+    }
+    .shop-btn:hover:not(:disabled) { transform: scale(1.03); }
+    .shop-btn:disabled { background: rgba(255,255,255,0.08); color: #64748b; cursor: not-allowed; }
+    .shop-btn.owned { background: #16a34a; color: #fff; }
+    .shop-btn .cost { font-size: 0.6rem; opacity: 0.92; display: block; font-weight: 700; }
+
+    /* QUESTS */
+    .quest-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.6rem; border-radius: 10px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 0.45rem; transition: all 0.2s; min-width: 0;
+    }
+    .quest-item:last-child { margin-bottom: 0; }
+    .quest-item.done { border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.06); }
+    .quest-icon {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(250,204,21,0.12); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+    }
+    .quest-item.done .quest-icon { background: rgba(74,222,128,0.18); color: #4ade80; }
+    .quest-info { flex: 1; min-width: 0; }
+    .quest-name { font-size: 0.78rem; font-weight: 600; color: #fff; }
+    .quest-progress-bar {
+      background: rgba(0,0,0,0.45); height: 4px; border-radius: 4px; margin-top: 0.3rem; overflow: hidden;
+    }
+    .quest-progress-fill {
+      height: 100%; background: linear-gradient(90deg, #ef4444, #facc15);
+      border-radius: 4px; transition: width 0.3s;
+    }
+    .quest-item.done .quest-progress-fill { background: #4ade80; }
+    .quest-reward { font-size: 0.65rem; color: #4ade80; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .quest-item.done .quest-reward { color: var(--text-muted); }
+
+    /* STATS */
+    .stats-panel { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+    .stat-item {
+      background: rgba(12, 26, 24, 0.85); border-radius: 1.15rem; padding: 0.85rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s; min-width: 0;
+    }
+    .stat-item:hover { border-color: rgba(250, 204, 21, 0.28); }
+    .stat-label {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-muted); margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .stat-label i { color: var(--gold); }
+    .stat-value { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.2; word-break: break-word; }
+    .stat-value small { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); margin-left: 0.2rem; }
+    .stat-sub { font-size: 0.68rem; color: #4ade80; margin-top: 0.2rem; display: flex; align-items: center; gap: 0.3rem; }
+
+    .history-section {
+      background: rgba(0, 0, 0, 0.28); border-radius: 1.15rem; padding: 0.85rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.05); flex: 1; min-width: 0;
+    }
+    .history-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;
+    }
+    .history-header i { color: var(--gold); margin-right: 0.3rem; }
+    #historyList { list-style: none; max-height: 105px; overflow-y: auto; font-size: 0.73rem; }
+    #historyList li { display: flex; justify-content: space-between; padding: 0.3rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); color: #e2e8f0; }
+    #historyList li span:last-child { color: #4ade80; font-weight: 700; }
+    #historyList li.empty-msg { justify-content: center; color: #64748b; border-bottom: none; padding: 0.7rem 0; }
+    #historyList::-webkit-scrollbar { width: 3px; }
+    #historyList::-webkit-scrollbar-thumb { background: rgba(250, 204, 21, 0.35); border-radius: 10px; }
+
+    /* LEADERBOARD */
+    .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; }
+    .lb-header h2 { font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+    .lb-header h2 i { color: var(--gold); }
+    .live-indicator {
+      display: flex; align-items: center; gap: 0.3rem;
+      font-size: 0.64rem; font-weight: 800; color: #4ade80;
+      background: rgba(34,197,94,0.14); padding: 0.2rem 0.55rem; border-radius: 60px;
+      text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+    }
+    .live-indicator .dot { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; animation: pulse 1.2s infinite; }
+
+    .lb-tabs {
+      display: flex; gap: 0.3rem; margin-bottom: 0.5rem;
+      background: rgba(0,0,0,0.3); border-radius: 10px; padding: 0.25rem;
+    }
+    .lb-tab {
+      flex: 1; padding: 0.4rem; border: none; background: transparent; color: var(--text-muted);
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.7rem;
+      cursor: pointer; border-radius: 8px; transition: all 0.2s;
+    }
+    .lb-tab.active { background: linear-gradient(135deg, #ef4444, #f59e0b); color: #ffffff; }
+    .lb-tab:not(.active):hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .lb-tab-desc { font-size: 0.65rem; color: var(--text-muted); padding: 0 0.2rem 0.5rem; line-height: 1.35; }
+
+    .lb-list {
+      list-style: none; display: flex; flex-direction: column; gap: 0.4rem;
+      overflow-y: auto; max-height: 320px; padding-right: 0.2rem; flex: 1;
+    }
+    .lb-list::-webkit-scrollbar { width: 4px; }
+    .lb-list::-webkit-scrollbar-thumb { background: rgba(250, 204, 21, 0.35); border-radius: 10px; }
+
+    .lb-item {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.55rem; border-radius: 12px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.25s; position: relative; min-width: 0;
+    }
+    .lb-item:hover { background: rgba(250,204,21,0.06); border-color: rgba(250,204,21,0.25); }
+    .lb-item.is-me { background: rgba(250,204,21,0.13); border-color: rgba(250,204,21,0.55); box-shadow: 0 0 14px -5px rgba(250,204,21,0.5); }
+    .lb-item.top-1 { border-color: rgba(250, 204, 21, 0.55); background: rgba(250,204,21,0.07); }
+    .lb-item.top-2 { border-color: rgba(125, 211, 252, 0.45); background: rgba(125,211,252,0.06); }
+    .lb-item.top-3 { border-color: rgba(248, 113, 113, 0.45); background: rgba(248,113,113,0.06); }
+
+    .lb-rank {
+      width: 23px; height: 23px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.72rem; flex-shrink: 0;
+      background: rgba(255,255,255,0.06); color: var(--text-muted);
+    }
+    .lb-item.top-1 .lb-rank { background: linear-gradient(135deg, #facc15, #f59e0b); color: #071210; }
+    .lb-item.top-2 .lb-rank { background: linear-gradient(135deg, #bae6fd, #38bdf8); color: #071210; }
+    .lb-item.top-3 .lb-rank { background: linear-gradient(135deg, #fca5a5, #ef4444); color: #071210; }
+
+    .lb-avatar {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.68rem; color: #071210;
+    }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-name {
+      font-weight: 700; font-size: 0.78rem; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 0.25rem;
+    }
+    .lb-you-badge {
+      font-size: 0.5rem; font-weight: 800; background: var(--gold); color: #071210;
+      padding: 0.1rem 0.32rem; border-radius: 4px; text-transform: uppercase; flex-shrink: 0;
+    }
+    .lb-sub { font-size: 0.64rem; color: var(--text-muted); margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-amount { font-weight: 800; font-size: 0.72rem; color: var(--gold); text-align: right; flex-shrink: 0; }
+    .lb-amount small { display: block; font-size: 0.54rem; color: var(--text-muted); font-weight: 600; }
+
+    .lb-change-up { color: #4ade80; font-size: 0.6rem; font-weight: 800; }
+    .lb-change-down { color: #f87171; font-size: 0.6rem; font-weight: 800; }
+    .podium-badge { position: absolute; top: -4px; right: -4px; font-size: 0.75rem; }
+    .bot-status-boost { color: #fde047; font-weight: 700; }
+
+    /* CHRISTMAS LOGIN / PROFILE MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(3, 10, 9, 0.82);
+      backdrop-filter: blur(10px); display: none;
+      align-items: center; justify-content: center; z-index: 1000; padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background:
+        radial-gradient(circle at top right, rgba(239, 68, 68, 0.22), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.2), transparent 55%),
+        linear-gradient(155deg, #122823, #081312);
+      border-radius: 1.6rem; padding: 1.5rem;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      max-width: 390px; width: 100%;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.95);
+    }
+    .modal-banner {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(250, 204, 21, 0.35);
+      border-radius: 1rem;
+      padding: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .modal-banner .xmas-emoji { font-size: 1.6rem; display: block; margin-bottom: 0.2rem; }
+    .modal-banner p { font-size: 0.72rem; color: #fde68a; }
+    .modal h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
+    .modal h3 i { color: var(--gold); }
+    .modal label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 0.35rem; font-weight: 600; }
+    .modal input {
+      width: 100%; padding: 0.72rem 0.85rem; background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 11px; color: #fff;
+      font-family: 'Inter', sans-serif; font-size: 0.9rem; margin-bottom: 0.9rem; outline: none;
+    }
+    .modal input:focus { border-color: var(--gold); }
+    .avatar-picker { display: flex; gap: 0.5rem; margin-bottom: 1.15rem; flex-wrap: wrap; }
+    .avatar-option {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; cursor: pointer; border: 2px solid transparent;
+      transition: all 0.2s; font-size: 0.78rem; color: #071210;
+    }
+    .avatar-option.selected { border-color: #ffffff; transform: scale(1.12); box-shadow: 0 0 12px rgba(255,255,255,0.5); }
+    .modal-actions { display: flex; gap: 0.55rem; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 0.4rem;
+      z-index: 2000; pointer-events: none; max-width: 88vw;
+    }
+    .toast {
+      background: rgba(10, 24, 21, 0.96); border: 1px solid rgba(250, 204, 21, 0.5);
+      border-radius: 11px; padding: 0.58rem 0.92rem; display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78rem; font-weight: 600; box-shadow: 0 12px 30px -10px #000;
+      animation: slideIn 0.3s ease;
+    }
+    .toast i { color: var(--gold); font-size: 0.95rem; }
+    .toast.success i { color: #4ade80; }
+    @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* RESPONSIVE */
+    @media (min-width: 768px) {
+      body { padding: 1.4rem; align-items: center; }
+      .app-container { border-radius: 2rem; padding: 1.6rem 1.9rem 2rem; }
+      .header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+      .header-right { width: auto; flex-wrap: nowrap; }
+      .player-tag { flex: none; padding: 0.42rem 0.95rem 0.42rem 0.42rem; }
+      .avatar { width: 29px; height: 29px; font-size: 0.78rem; }
+      .wallet-badge { padding: 0.5rem 1.15rem; }
+      .wallet-amount { font-size: 1rem; }
+
+      .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+      .leaderboard { grid-column: 1 / -1; }
+      .mining-card, .panel-card { padding: 1.4rem; border-radius: 1.75rem; }
+      .big-btc i { font-size: 4.9rem; }
+      .action-buttons { flex-direction: row; }
+      .stat-item { padding: 1rem 1.15rem; border-radius: 1.3rem; }
+      .stat-value { font-size: 1.45rem; }
+      .lb-list { max-height: 410px; }
+    }
+
+    @media (min-width: 1120px) {
+      .main-grid { grid-template-columns: 1.15fr 0.92fr 1fr; }
+      .leaderboard { grid-column: auto; }
+    }
+
+    /* WINTER FESTIVAL UPGRADE */
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:1;
+      background: radial-gradient(ellipse at 50% -18%, rgba(125,211,252,.20), transparent 48%),
+                  radial-gradient(ellipse at 5% 75%, rgba(239,68,68,.10), transparent 34%),
+                  radial-gradient(ellipse at 95% 72%, rgba(34,197,94,.12), transparent 34%);
+      animation: winterGlow 9s ease-in-out infinite alternate;
+    }
+    @keyframes winterGlow { from{opacity:.55;filter:hue-rotate(0deg)} to{opacity:1;filter:hue-rotate(14deg)} }
+    .app-container { overflow:hidden; }
+    .app-container::before { content:""; position:absolute; inset:0 0 auto; height:3px; z-index:2;
+      background:linear-gradient(90deg,#ef4444,#facc15,#22c55e,#7dd3fc,#ef4444); background-size:220% 100%; animation: garlandFlow 7s linear infinite; }
+    @keyframes garlandFlow { to{background-position:220% 0} }
+    .winter-hero { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+      padding: .9rem 1rem; margin:0 0 .9rem; border-radius:16px; border:1px solid rgba(125,211,252,.32);
+      background:linear-gradient(110deg,rgba(127,29,29,.42),rgba(6,78,59,.48) 52%,rgba(30,64,175,.34));
+      box-shadow:0 12px 35px -22px rgba(125,211,252,.8), inset 0 1px rgba(255,255,255,.08); }
+    .winter-hero:after { content:"❄"; position:absolute; right:18%; top:-28px; font-size:5.8rem; color:rgba(255,255,255,.06); transform:rotate(18deg); }
+    .winter-hero strong { display:block; color:#fff7d6; font-size:.9rem; letter-spacing:.02em; }
+    .winter-hero small { display:block; color:#cbd5e1; font-size:.68rem; margin-top:.2rem; }
+    .winter-chip { flex-shrink:0; padding:.38rem .65rem; border-radius:999px; color:#fff; font-size:.65rem; font-weight:900;
+      background:linear-gradient(120deg,#b91c1c,#15803d); border:1px solid rgba(250,204,21,.55); box-shadow:0 0 18px rgba(250,204,21,.16); }
+    .lb-podium { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:.15rem 0 .7rem; }
+    .podium-card { position:relative; min-width:0; text-align:center; padding:.65rem .3rem .55rem; border-radius:13px;
+      background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025)); border:1px solid rgba(255,255,255,.09); }
+    .podium-card.first { transform:translateY(-3px); border-color:rgba(250,204,21,.55); background:linear-gradient(160deg,rgba(250,204,21,.17),rgba(255,255,255,.025)); }
+    .podium-card.second { border-color:rgba(125,211,252,.4); }
+    .podium-card.third { border-color:rgba(248,113,113,.38); }
+    .podium-medal { font-size:1.25rem; line-height:1.3; }
+    .podium-name { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.65rem;font-weight:800;color:#f8fafc;margin-top:.2rem; }
+    .podium-value { font-size:.59rem;color:#fde68a;font-weight:800;margin-top:.18rem;overflow-wrap:anywhere; }
+    .lb-item { min-height:56px; }
+    .lb-item.is-me { animation: meGlow 2.6s ease-in-out infinite alternate; }
+    @keyframes meGlow { from{box-shadow:0 0 0 rgba(250,204,21,0)} to{box-shadow:0 0 18px -7px rgba(250,204,21,.75)} }
+    .lb-avatar { box-shadow:0 0 0 2px rgba(255,255,255,.12); }
+    .lb-name span:first-child { overflow:hidden;text-overflow:ellipsis; }
+    .profile-id { color:#94a3b8; font-size:.62rem; margin:-.45rem 0 .8rem; word-break:break-all; }
+    .save-indicator { display:inline-flex; align-items:center; gap:.3rem; color:#86efac; font-size:.62rem; font-weight:700; }
+    .save-indicator i { font-size:.55rem; }
+    .lb-footer { display:flex;justify-content:space-between;gap:.5rem;align-items:center;margin-top:.6rem;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.07);font-size:.61rem;color:#94a3b8; }
+    .lb-footer b { color:#fde68a; }
+    @media(max-width:420px){ .winter-hero{padding:.75rem}.winter-chip{font-size:.58rem}.podium-value{font-size:.52rem} }
+
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app-container">
+    <!-- ĐÈN NHÁY GIÁNG SINH -->
+    <div class="garland" aria-hidden="true">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon"><i class="fab fa-bitcoin"></i></div>
+        <h1>Bit<span>Miner</span> <span style="font-size:0.8rem; opacity:0.75; font-weight:600;">Xmas</span></h1>
+        <span class="xmas-tag">❄️ Đấu trường Giáng Sinh</span>
+      </div>
+      <div class="header-right">
+        <div class="player-tag" id="playerTag" title="Đăng nhập / Đổi tên & màu đại diện">
+          <div class="avatar" id="headerAvatar">S</div>
+          <span id="headerName">SantaMiner</span>
+          <i class="fas fa-right-to-bracket" style="font-size:0.72rem; color:#fde047; margin-left:auto;"></i>
+        </div>
+        <div class="wallet-badge">
+          <i class="fas fa-wallet"></i>
+          <span class="wallet-amount num" id="walletBalance">0.00000000</span>
+          <span style="font-size:0.76rem; color:#fde047;">BTC</span>
+        </div>
+        <button class="icon-btn" id="soundToggleBtn" title="Bật / Tắt nhạc nền chuông Giáng Sinh" aria-label="Bật hoặc tắt nhạc nền Giáng Sinh">
+          <i class="fas fa-music" id="soundIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <section class="winter-hero">
+      <div><strong>🎄 MÙA ĐUA TUẦN LỘC ĐÃ BẮT ĐẦU!</strong><small>Đào khối · Nâng cấp xưởng · Chinh phục bảng vàng Giáng Sinh</small></div>
+      <span class="winter-chip">❄ SEASON 01</span>
+    </section>
+
+    <!-- HỘP QUÀ GIÁNG SINH NGẪU NHIÊN -->
+    <div class="event-banner" id="goldenEventBanner">
+      <div class="event-text">
+        <span>🎁</span>
+        <span id="goldenEventText">Ông già Noel thả Hộp Quà BTC! Nhấn nhận ngay trước khi hết giờ!</span>
+      </div>
+      <button class="event-claim-btn" id="claimGoldenBtn">Mở quà +0.00001200 BTC</button>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- CỘT 1: ĐÀO + NÂNG CẤP -->
+      <div class="col-stack">
+        <div class="mining-card" id="miningCard">
+          <div class="status-row">
+            <div class="status-badge idle" id="statusBadge">
+              <span class="dot"></span>
+              <span id="statusText">Đang chờ</span>
+            </div>
+            <div class="hashrate-badge num">
+              <i class="fas fa-snowflake"></i> <span id="hashrateDisplay">0 H/s</span>
+            </div>
+          </div>
+
+          <div class="core-stage" id="bigBtcBtn" title="Chạm vào đồng xu Giáng Sinh để kích xung (+3%)!">
+            <div class="santa-hat">🎅</div>
+            <div class="big-btc" id="bigBtcVisual">
+              <i class="fab fa-bitcoin"></i>
+            </div>
+          </div>
+          <div class="block-meta num" id="blockMeta">Thời gian khối: 12.0s · Thưởng: 0.00000250 BTC</div>
+
+          <div class="progress-container">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-stats">
+            <span>Tiến trình khối (chạm xu để kích xung)</span>
+            <span class="num" id="progressPercent">0%</span>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="startBtn">
+              <i class="fas fa-play"></i> Bắt đầu đào
+            </button>
+            <button class="btn btn-secondary" id="pauseBtn" disabled>
+              <i class="fas fa-pause"></i> Tạm dừng
+            </button>
+          </div>
+
+          <div class="action-buttons" style="margin-top: 0.5rem;">
+            <button class="btn btn-boost" id="boostBtn">
+              <i class="fas fa-sleigh"></i> <span id="boostText">Tuần lộc Boost x2</span>
+            </button>
+          </div>
+
+          <p class="disclaimer">
+            Mô phỏng giải trí chủ đề Giáng Sinh. BTC, hashrate và đối thủ hiện là mô phỏng; hồ sơ và tiến trình được lưu trên trình duyệt này. Chưa có máy chủ multiplayer.
+          </p>
+        </div>
+
+        <!-- NÂNG CẤP GIÀN ĐÀO -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2><i class="fas fa-gifts"></i> Nâng cấp xưởng tuyết</h2>
+            <span style="font-size:0.68rem; color:#fde68a;">Dùng BTC ảo</span>
+          </div>
+          <div id="shopList"></div>
+        </div>
+      </div>
+
+      <!-- CỘT 2: THỐNG KÊ + NHIỆM VỤ -->
+      <div class="col-stack">
+        <div class="stats-panel">
+          <div class="stat-item">
+            <div class="stat-label"><i class="fas fa-bolt"></i> HASHRATE HIỆU DỤNG</div>
+            <div class="stat-value num" id="statHashrate">0 <small>H/s</small></div>
+            <div class="stat-sub" id="statHashSub" style="color:#94a3b8;">Công suất mô phỏng đang nghỉ</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label"><i class="fas fa-tree"></i> ĐÃ ĐÀO TỔNG CỘNG</div>
+            <div class="stat-value num" id="sessionMined">0.00000000 <small>BTC</small></div>
+            <div class="stat-sub num" id="blocksSolvedText">0 khối đã giải</div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-label"><i class="fas fa-crown"></i> HẠNG CỦA BẠN</div>
+            <div class="stat-value num" id="myRankDisplay">#13 <small>/ 13</small></div>
+            <div class="stat-sub"><i class="fas fa-arrow-up"></i> Nâng cấp xưởng tuyết để bứt top!</div>
+          </div>
+
+          <div class="history-section">
+            <div class="history-header">
+              <span><i class="fas fa-clock-rotate-left"></i> Nhật ký quà & khối</span>
+              <span class="num" id="historyCount">0</span>
+            </div>
+            <ul id="historyList">
+              <li class="empty-msg">Chưa có giao dịch</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- NHIỆM VỤ -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2><i class="fas fa-candy-cane"></i> Nhiệm vụ mùa lễ hội</h2>
+            <span class="num" id="questProgressSummary" style="font-size:0.7rem; color:#4ade80; font-weight:800;">0/3</span>
+          </div>
+          <div id="questsList"></div>
+        </div>
+      </div>
+
+      <!-- CỘT 3: BẢNG XẾP HẠNG -->
+      <div class="panel-card leaderboard">
+        <div class="lb-header">
+          <h2><i class="fas fa-ranking-star"></i> Bảng xếp hạng</h2>
+          <div class="live-indicator"><span class="dot"></span> MÔ PHỎNG</div>
+        </div>
+
+        <div class="lb-tabs">
+          <button class="lb-tab active" data-tab="total">Tổng BTC</button>
+          <button class="lb-tab" data-tab="session">Trong giờ</button>
+        </div>
+        <div class="lb-tab-desc" id="lbTabDesc">Xếp hạng dựa trên tổng lượng BTC tích lũy của các thợ đào.</div>
+
+        <div class="lb-podium" id="lbPodium" aria-label="Top 3 mùa lễ hội"></div>
+        <ul class="lb-list" id="lbList"></ul>
+        <div class="lb-footer"><span><i class="fas fa-cloud-arrow-up"></i> Dữ liệu trên thiết bị này</span><span><b id="lbPlayerCount">13</b> thợ đào mô phỏng</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP / HỒ SƠ GIÁNG SINH -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal">
+      <div class="modal-banner">
+        <span class="xmas-emoji">🎄🔔❄️</span>
+        <p>Tạo hồ sơ thợ đào trên thiết bị này. Tiến trình sẽ tự lưu khi bạn chơi và khi thoát game.</p>
+      </div>
+      <h3><i class="fas fa-snowman"></i> Hồ sơ Thợ Đào</h3>
+      <label for="nameInput">Biệt danh hiển thị</label>
+      <input type="text" id="nameInput" maxlength="16" placeholder="Ví dụ: NoelMiner, SnowFox...">
+      <div class="profile-id" id="profileIdText">Mã hồ sơ trên thiết bị: --</div>
+      <label>Chọn huy hiệu mùa lễ hội</label>
+      <div class="avatar-picker" id="avatarPicker"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeModalBtn">Đóng</button>
+        <button class="btn btn-primary" id="saveProfileBtn">Lưu hồ sơ & chơi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bitminer_xmas_save_v3';
+    const AVATAR_COLORS = [
+      'linear-gradient(135deg, #ef4444, #fca5a5)',
+      'linear-gradient(135deg, #22c55e, #86efac)',
+      'linear-gradient(135deg, #facc15, #fef08a)',
+      'linear-gradient(135deg, #38bdf8, #bae6fd)',
+      'linear-gradient(135deg, #f97316, #fdba74)',
+      'linear-gradient(135deg, #e879f9, #f5d0fe)'
+    ];
+
+    const UPGRADES_CONFIG = [
+      {
+        id: 'gpu',
+        name: 'Máy Đào Băng Giá',
+        icon: 'fa-snowflake',
+        baseCost: 0.00001000,
+        costMult: 1.65,
+        maxLevel: 10,
+        desc: '+25% tốc độ giải khối mỗi cấp'
+      },
+      {
+        id: 'asic',
+        name: 'Lò Sưởi ASIC Vàng',
+        icon: 'fa-fire-flame-curved',
+        baseCost: 0.00002000,
+        costMult: 1.75,
+        maxLevel: 10,
+        desc: '+0.00000150 BTC thưởng mỗi khối'
+      },
+      {
+        id: 'cooling',
+        name: 'Động Cơ Tuần Lộc',
+        icon: 'fa-sleigh',
+        baseCost: 0.00003500,
+        costMult: 1.8,
+        maxLevel: 5,
+        desc: '+4s thời gian hiệu lực Boost x2'
+      }
+    ];
+
+    const QUESTS_CONFIG = [
+      { id: 'q_blocks', name: 'Giải thành công 5 khối đầu tiên', icon: 'fa-cube', target: 5, reward: 0.00001500, metric: 'blocksSolved' },
+      { id: 'q_boost', name: 'Kích hoạt Tuần lộc Boost x2 3 lần', icon: 'fa-sleigh', target: 3, reward: 0.00002000, metric: 'boostCount' },
+      { id: 'q_top5', name: 'Lọt vào Top 5 bảng xếp hạng', icon: 'fa-crown', target: 5, reward: 0.00005000, metric: 'bestRank' }
+    ];
+
+    const defaultBots = [
+      { id: 'b1', name: 'SantaClaus_BTC', total: 0.00088602, session: 0.00014200, color: AVATAR_COLORS[0], status: 'Đang tăng tốc', prevRank: 1 },
+      { id: 'b2', name: 'RudolphNode', total: 0.00080500, session: 0.00011800, color: AVATAR_COLORS[1], status: 'Đang ổn định', prevRank: 2 },
+      { id: 'b3', name: 'JingleHash14', total: 0.00064796, session: 0.00009500, color: AVATAR_COLORS[2], status: 'Đang tăng tốc', prevRank: 3 },
+      { id: 'b4', name: 'FrostWizard53', total: 0.00044299, session: 0.00007200, color: AVATAR_COLORS[3], status: 'Đang ổn định', prevRank: 4 },
+      { id: 'b5', name: 'HollyTiger17', total: 0.00042077, session: 0.00006100, color: AVATAR_COLORS[4], status: 'Đang ổn định', prevRank: 5 },
+      { id: 'b6', name: 'SnowFox', total: 0.00037565, session: 0.00005400, color: AVATAR_COLORS[5], status: 'Đang tăng tốc', prevRank: 6 },
+      { id: 'b7', name: 'ZeroFrost', total: 0.00033465, session: 0.00004100, color: AVATAR_COLORS[3], status: 'Đang ổn định', prevRank: 7 },
+      { id: 'b8', name: 'ElfMiner', total: 0.00020100, session: 0.00003200, color: AVATAR_COLORS[1], status: 'Đang nghỉ', prevRank: 8 },
+      { id: 'b9', name: 'PineHunter', total: 0.00014500, session: 0.00002400, color: AVATAR_COLORS[2], status: 'Đang ổn định', prevRank: 9 },
+      { id: 'b10', name: 'SleighJr', total: 0.00009200, session: 0.00001800, color: AVATAR_COLORS[0], status: 'Đang tăng tốc', prevRank: 10 },
+      { id: 'b11', name: 'BellNinja', total: 0.00004500, session: 0.00000900, color: AVATAR_COLORS[4], status: 'Đang ổn định', prevRank: 11 },
+      { id: 'b12', name: 'CandyRig', total: 0.00001250, session: 0.00000500, color: AVATAR_COLORS[5], status: 'Đang nghỉ', prevRank: 12 }
+    ];
+
+    const state = {
+      name: 'SantaMiner',
+      playerId: '',
+      colorIndex: 0,
+      hasLoggedIn: false,
+      soundEnabled: true,
+      balance: 0,
+      totalEarned: 0,
+      sessionMined: 0,
+      blocksSolved: 0,
+      boostCount: 0,
+      bestRank: 13,
+      prevRank: 13,
+      isMining: false,
+      progress: 0,
+      boostActive: false,
+      boostTimer: 0,
+      activeTab: 'total',
+      upgrades: { gpu: 0, asic: 0, cooling: 0 },
+      completedQuests: {},
+      history: [],
+      bots: JSON.parse(JSON.stringify(defaultBots))
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) {
+        Object.assign(state, saved, {
+          isMining: false,
+          progress: Number(saved.progress || 0),
+          activeTab: saved.activeTab || 'total',
+          bots: saved.bots || JSON.parse(JSON.stringify(defaultBots)),
+          boostActive: false,
+          boostTimer: 0,
+          upgrades: { gpu: 0, asic: 0, cooling: 0, ...(saved.upgrades || {}) },
+          completedQuests: saved.completedQuests || {}
+        });
+      }
+    } catch (e) {}
+    if (!state.playerId) {
+      state.playerId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('BM-' + Math.random().toString(36).slice(2,10).toUpperCase());
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: state.name,
+          playerId: state.playerId,
+          colorIndex: state.colorIndex,
+          hasLoggedIn: state.hasLoggedIn,
+          soundEnabled: state.soundEnabled,
+          balance: state.balance,
+          totalEarned: state.totalEarned,
+          sessionMined: state.sessionMined,
+          blocksSolved: state.blocksSolved,
+          boostCount: state.boostCount,
+          bestRank: state.bestRank,
+          prevRank: state.prevRank,
+          upgrades: state.upgrades,
+          completedQuests: state.completedQuests,
+          history: state.history.slice(0, 20),
+          progress: state.progress,
+          bots: state.bots,
+          activeTab: state.activeTab,
+          savedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    // RICH CHRISTMAS WEB AUDIO SYNTHESIZER
+    let audioCtx = null;
+    let christmasMusicTimer = null;
+    let musicStep = 0;
+    const christmasMelody = [
+      [784, 988, 1175, 988], [880, 1047, 1319, 1047],
+      [784, 988, 1175, 1568], [1319, 1175, 988, 784],
+      [698, 880, 1047, 880], [784, 988, 1175, 988],
+      [659, 784, 988, 1175], [880, 784, 659, 784]
+    ];
+
+    function playChristmasMusicPhrase() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const phrase = christmasMelody[musicStep % christmasMelody.length];
+      phrase.forEach((note, index) => {
+        const delay = index * 0.62;
+        playTone(note, 0.48, 'sine', delay, 0.026);
+        playTone(note * 2, 0.32, 'triangle', delay + 0.025, 0.008);
+      });
+      // A soft, low supporting note gives the bells a warm winter ambience.
+      playTone([392, 440, 349, 330][musicStep % 4], 2.1, 'sine', 0, 0.009);
+      musicStep++;
+      christmasMusicTimer = setTimeout(playChristmasMusicPhrase, 3100);
+    }
+
+    function startChristmasMusic() {
+      if (!state.soundEnabled || christmasMusicTimer) return;
+      getAudioCtx();
+      playChristmasMusicPhrase();
+    }
+
+    function stopChristmasMusic() {
+      if (christmasMusicTimer) clearTimeout(christmasMusicTimer);
+      christmasMusicTimer = null;
+    }
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, volume = 0.08, slideTo = null) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      if (type === 'click') {
+        playTone(660, 0.07, 'sine', 0, 0.06, 990);
+      } else if (type === 'tap') {
+        playTone(784, 0.06, 'triangle', 0, 0.07, 1046.5);
+      } else if (type === 'block') {
+        // Jingle chime arpeggio (E5 - G5 - B5 - E6)
+        playTone(659.25, 0.16, 'triangle', 0.00, 0.11);
+        playTone(783.99, 0.16, 'triangle', 0.08, 0.11);
+        playTone(987.77, 0.18, 'triangle', 0.16, 0.12);
+        playTone(1318.51, 0.34, 'sine', 0.24, 0.13);
+      } else if (type === 'boost') {
+        // Sleigh bells shimmer + sweep
+        playTone(260, 0.38, 'sawtooth', 0.00, 0.07, 1040);
+        playTone(1567.98, 0.14, 'sine', 0.06, 0.08);
+        playTone(1760.00, 0.14, 'sine', 0.14, 0.08);
+        playTone(2093.00, 0.22, 'sine', 0.22, 0.09);
+      } else if (type === 'upgrade') {
+        playTone(523.25, 0.12, 'triangle', 0.00, 0.09);
+        playTone(659.25, 0.12, 'triangle', 0.07, 0.09);
+        playTone(783.99, 0.22, 'triangle', 0.14, 0.10);
+      }
+    }
+
+    function vibrateDevice(ms = 30) {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    // FLOATING TEXT & SNOWFLAKES
+    function spawnFloatingText(text, x, y, color = '#fde047') {
+      const el = document.createElement('div');
+      el.className = 'floating-particle num';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function initSnowfall() {
+      const layer = document.getElementById('snowLayer');
+      const flakes = ['❄', '❅', '✦', '•'];
+      const count = window.innerWidth < 600 ? 18 : 30;
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'snowflake';
+        span.textContent = flakes[i % flakes.length];
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${0.65 + Math.random() * 0.75}rem`;
+        span.style.animationDuration = `${7 + Math.random() * 9}s`;
+        span.style.animationDelay = `${Math.random() * 8}s`;
+        layer.appendChild(span);
+      }
+    }
+
+    // GAME MATH
+    function getBlockDuration() {
+      const speedMult = 1 + state.upgrades.gpu * 0.25;
+      const boostMult = state.boostActive ? 2 : 1;
+      return 12 / (speedMult * boostMult);
+    }
+
+    function getBlockReward() {
+      return 0.00000250 + state.upgrades.asic * 0.00000150;
+    }
+
+    function getBoostDuration() {
+      return 20 + state.upgrades.cooling * 4;
+    }
+
+    function getUpgradeCost(cfg) {
+      const lvl = state.upgrades[cfg.id] || 0;
+      return Number((cfg.baseCost * Math.pow(cfg.costMult, lvl)).toFixed(8));
+    }
+
+    // DOM REFS
+    const miningCard = document.getElementById('miningCard');
+    const bigBtcBtn = document.getElementById('bigBtcBtn');
+    const bigBtcVisual = document.getElementById('bigBtcVisual');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const hashrateDisplay = document.getElementById('hashrateDisplay');
+    const statHashrate = document.getElementById('statHashrate');
+    const statHashSub = document.getElementById('statHashSub');
+    const progressFill = document.getElementById('progressFill');
+    const progressPercent = document.getElementById('progressPercent');
+    const blockMeta = document.getElementById('blockMeta');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const boostBtn = document.getElementById('boostBtn');
+    const boostText = document.getElementById('boostText');
+    const walletBalance = document.getElementById('walletBalance');
+    const sessionMined = document.getElementById('sessionMined');
+    const blocksSolvedText = document.getElementById('blocksSolvedText');
+    const myRankDisplay = document.getElementById('myRankDisplay');
+    const historyList = document.getElementById('historyList');
+    const historyCount = document.getElementById('historyCount');
+    const lbList = document.getElementById('lbList');
+    const lbTabDesc = document.getElementById('lbTabDesc');
+    const headerName = document.getElementById('headerName');
+    const headerAvatar = document.getElementById('headerAvatar');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const shopList = document.getElementById('shopList');
+    const questsList = document.getElementById('questsList');
+    const questProgressSummary = document.getElementById('questProgressSummary');
+    const goldenEventBanner = document.getElementById('goldenEventBanner');
+    const claimGoldenBtn = document.getElementById('claimGoldenBtn');
+
+    function showToast(msg, isSuccess = false) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (isSuccess ? ' success' : '');
+      toast.innerHTML = `<i class="fas ${isSuccess ? 'fa-gift' : 'fa-snowflake'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    function updateSoundUI() {
+      if (state.soundEnabled) {
+        soundToggleBtn.classList.remove('muted');
+        soundIcon.className = 'fas fa-music';
+      } else {
+        soundToggleBtn.classList.add('muted');
+        soundIcon.className = 'fas fa-volume-xmark';
+      }
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundUI();
+      if (state.soundEnabled) {
+        playSound('click');
+        startChristmasMusic();
+      } else {
+        stopChristmasMusic();
+      }
+      saveState();
+    });
+
+    document.addEventListener('pointerdown', function startMusicAfterGesture() {
+      if (state.soundEnabled) startChristmasMusic();
+      document.removeEventListener('pointerdown', startMusicAfterGesture);
+    }, { once: true });
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function updateProfileUI() {
+      headerName.textContent = state.name;
+      headerAvatar.textContent = state.name.charAt(0).toUpperCase();
+      headerAvatar.style.background = AVATAR_COLORS[state.colorIndex];
+      const profileIdText = document.getElementById('profileIdText');
+      if (profileIdText) profileIdText.textContent = `Mã hồ sơ cục bộ: ${state.playerId.slice(0, 8).toUpperCase()} · Chỉ nhận diện trên thiết bị này`;
+    }
+
+    function renderHistory() {
+      historyCount.textContent = state.history.length;
+      if (state.history.length === 0) {
+        historyList.innerHTML = '<li class="empty-msg">Chưa có giao dịch</li>';
+        return;
+      }
+      historyList.innerHTML = state.history.map(item => `
+        <li>
+          <span>${item.label} · ${item.time}</span>
+          <span class="num">+${item.amount.toFixed(8)} BTC</span>
+        </li>
+      `).join('');
+    }
+
+    function addHistory(amount, label) {
+      const timeStr = new Date().toTimeString().slice(0, 8);
+      state.history.unshift({ time: timeStr, amount, label });
+      if (state.history.length > 20) state.history.pop();
+      renderHistory();
+    }
+
+    function updateStatsUI() {
+      walletBalance.textContent = state.balance.toFixed(8);
+      sessionMined.innerHTML = `${state.totalEarned.toFixed(8)} <small>BTC</small>`;
+      blocksSolvedText.textContent = `${state.blocksSolved} khối đã giải`;
+
+      const duration = getBlockDuration();
+      const reward = getBlockReward();
+      blockMeta.textContent = `Thời gian khối: ${duration.toFixed(1)}s · Thưởng: ${reward.toFixed(8)} BTC`;
+
+      if (state.isMining) {
+        const baseHash = Math.round((240 * (1 + state.upgrades.gpu * 0.25)) * (state.boostActive ? 2 : 1));
+        const jitter = Math.floor(Math.random() * 16) - 8;
+        const currentHash = baseHash + jitter;
+        hashrateDisplay.textContent = `${currentHash} H/s`;
+        statHashrate.innerHTML = `${currentHash} <small>H/s</small>`;
+        statHashSub.textContent = state.boostActive ? 'Tuần lộc đang kéo tốc độ x2!' : 'Xưởng tuyết đang giải khối ổn định';
+        statHashSub.style.color = state.boostActive ? '#fca5a5' : '#4ade80';
+      } else {
+        hashrateDisplay.textContent = '0 H/s';
+        statHashrate.innerHTML = `0 <small>H/s</small>`;
+        statHashSub.textContent = 'Công suất mô phỏng đang nghỉ';
+        statHashSub.style.color = '#94a3b8';
+      }
+    }
+
+    function renderShop() {
+      shopList.innerHTML = UPGRADES_CONFIG.map(cfg => {
+        const lvl = state.upgrades[cfg.id] || 0;
+        const isMax = lvl >= cfg.maxLevel;
+        const cost = getUpgradeCost(cfg);
+        const canBuy = !isMax && state.balance >= cost;
+        return `
+          <div class="shop-item">
+            <div class="shop-icon"><i class="fas ${cfg.icon}"></i></div>
+            <div class="shop-info">
+              <div class="shop-name">
+                <span>${cfg.name}</span>
+                <span class="shop-lvl num">Cấp ${lvl}/${cfg.maxLevel}</span>
+              </div>
+              <div class="shop-desc">${cfg.desc}</div>
+            </div>
+            <button class="shop-btn ${isMax ? 'owned' : ''}" data-upgrade="${cfg.id}" ${!canBuy ? 'disabled' : ''}>
+              ${isMax ? 'Tối đa' : `Nâng cấp<span class="cost num">${cost.toFixed(8)}</span>`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      shopList.querySelectorAll('.shop-btn[data-upgrade]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = btn.dataset.upgrade;
+          const cfg = UPGRADES_CONFIG.find(u => u.id === id);
+          const lvl = state.upgrades[id] || 0;
+          const cost = getUpgradeCost(cfg);
+          if (lvl >= cfg.maxLevel || state.balance < cost) return;
+
+          state.balance = Number((state.balance - cost).toFixed(8));
+          state.upgrades[id] = lvl + 1;
+          playSound('upgrade');
+          vibrateDevice(35);
+          spawnFloatingText(`⬆️ ${cfg.name} Lv.${state.upgrades[id]}`, e.clientX, e.clientY, '#86efac');
+          showToast(`Đã nâng cấp ${cfg.name} lên Cấp ${state.upgrades[id]}!`, true);
+          updateStatsUI();
+          renderShop();
+          saveState();
+        });
+      });
+    }
+
+    function checkAndRenderQuests() {
+      let doneCount = 0;
+      questsList.innerHTML = QUESTS_CONFIG.map(q => {
+        let currentVal = 0;
+        let isDone = Boolean(state.completedQuests[q.id]);
+
+        if (q.metric === 'blocksSolved') {
+          currentVal = Math.min(q.target, state.blocksSolved);
+          if (!isDone && state.blocksSolved >= q.target) isDone = true;
+        } else if (q.metric === 'boostCount') {
+          currentVal = Math.min(q.target, state.boostCount);
+          if (!isDone && state.boostCount >= q.target) isDone = true;
+        } else if (q.metric === 'bestRank') {
+          currentVal = state.bestRank <= q.target ? q.target : Math.max(0, 13 - state.bestRank);
+          if (!isDone && state.bestRank <= q.target) isDone = true;
+        }
+
+        if (isDone && !state.completedQuests[q.id]) {
+          state.completedQuests[q.id] = true;
+          state.balance = Number((state.balance + q.reward).toFixed(8));
+          state.totalEarned = Number((state.totalEarned + q.reward).toFixed(8));
+          addHistory(q.reward, 'Quà nhiệm vụ');
+          playSound('block');
+          showToast(`Hoàn thành nhiệm vụ lễ hội! +${q.reward.toFixed(8)} BTC`, true);
+        }
+
+        if (isDone) doneCount++;
+        const pct = isDone ? 100 : Math.min(100, Math.round((currentVal / q.target) * 100));
+
+        return `
+          <div class="quest-item ${isDone ? 'done' : ''}">
+            <div class="quest-icon"><i class="fas ${isDone ? 'fa-check' : q.icon}"></i></div>
+            <div class="quest-info">
+              <div class="quest-name">${q.name}</div>
+              <div class="quest-progress-bar">
+                <div class="quest-progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="quest-reward num">${isDone ? 'Đã nhận' : `+${q.reward.toFixed(6)}`}</div>
+          </div>
+        `;
+      }).join('');
+
+      questProgressSummary.textContent = `${doneCount}/${QUESTS_CONFIG.length}`;
+    }
+
+    function renderLeaderboard() {
+      const field = state.activeTab === 'total' ? 'total' : 'session';
+      lbTabDesc.textContent = state.activeTab === 'total'
+        ? 'Thứ hạng theo tổng BTC ảo tích lũy trong mùa Giáng Sinh.'
+        : 'Thứ hạng theo BTC ảo kiếm được trong phiên hiện tại.';
+
+      const allPlayers = [
+        ...state.bots.map(b => ({ ...b, isMe: false })),
+        { id: state.playerId, name: state.name, total: state.totalEarned, session: state.sessionMined,
+          color: AVATAR_COLORS[state.colorIndex], status: state.isMining ? (state.boostActive ? '🦌 Tuần lộc Boost x2' : '⛏ Đang đào') : '💤 Đang chờ',
+          prevRank: state.prevRank, isMe: true }
+      ];
+      allPlayers.sort((a, b) => b[field] - a[field]);
+      const myIndex = allPlayers.findIndex(p => p.isMe);
+      const currentRank = myIndex + 1;
+      if (currentRank < state.bestRank) state.bestRank = currentRank;
+      myRankDisplay.innerHTML = `#${currentRank} <small>/ ${allPlayers.length}</small>`;
+      document.getElementById('lbPlayerCount').textContent = allPlayers.length;
+
+      const medals = ['🥇','🥈','🥉'];
+      const podiumClasses = ['first','second','third'];
+      document.getElementById('lbPodium').innerHTML = allPlayers.slice(0,3).map((p,i) => `
+        <div class="podium-card ${podiumClasses[i]} ${p.isMe ? 'is-me' : ''}">
+          <div class="podium-medal">${medals[i]}</div>
+          <div class="podium-name">${escapeHTML(p.name)} ${p.isMe ? '· BẠN' : ''}</div>
+          <div class="podium-value">${p[field].toFixed(8)} BTC</div>
+        </div>`).join('');
+
+      lbList.innerHTML = allPlayers.map((p, idx) => {
+        const rank = idx + 1;
+        const topClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
+        const meClass = p.isMe ? 'is-me' : '';
+        const diff = (p.prevRank || rank) - rank;
+        const trendHtml = diff > 0 ? `<span class="lb-change-up">▲${diff}</span>` : diff < 0 ? `<span class="lb-change-down">▼${Math.abs(diff)}</span>` : '<span style="color:#64748b;font-size:.58rem">—</span>';
+        const isBotBoost = !p.isMe && p.status === 'Đang tăng tốc';
+        return `
+          <li class="lb-item ${topClass} ${meClass}">
+            <div class="lb-rank num">${rank}</div>
+            <div class="lb-avatar" style="background:${p.color};">${escapeHTML(p.name.charAt(0).toUpperCase())}</div>
+            <div class="lb-info">
+              <div class="lb-name"><span>${escapeHTML(p.name)}</span>${p.isMe ? '<span class="lb-you-badge">BẠN</span>' : ''}${trendHtml}</div>
+              <div class="lb-sub ${isBotBoost ? 'bot-status-boost' : ''}">${escapeHTML(p.status)}</div>
+            </div>
+            <div class="lb-amount num">${p[field].toFixed(8)}<small>BTC ${p.isMe ? '· HỒ SƠ CỦA BẠN' : ''}</small></div>
+          </li>`;
+      }).join('');
+      allPlayers.forEach((p, idx) => {
+        if (p.isMe) state.prevRank = idx + 1;
+        else { const bot = state.bots.find(b => b.id === p.id); if (bot) bot.prevRank = idx + 1; }
+      });
+    }
+
+    function completeBlock() {
+      state.progress = 0;
+      const reward = getBlockReward();
+      state.balance = Number((state.balance + reward).toFixed(8));
+      state.totalEarned = Number((state.totalEarned + reward).toFixed(8));
+      state.sessionMined = Number((state.sessionMined + reward).toFixed(8));
+      state.blocksSolved += 1;
+
+      miningCard.classList.remove('block-explode');
+      void miningCard.offsetWidth;
+      miningCard.classList.add('block-explode');
+      bigBtcVisual.classList.add('flash');
+      setTimeout(() => bigBtcVisual.classList.remove('flash'), 260);
+
+      const rect = bigBtcBtn.getBoundingClientRect();
+      spawnFloatingText(`🎄 +${reward.toFixed(8)} BTC`, rect.left + rect.width / 2, rect.top + 20, '#fde047');
+
+      playSound('block');
+      vibrateDevice(45);
+      addHistory(reward, `Khối #${state.blocksSolved}`);
+      renderLeaderboard();
+      checkAndRenderQuests();
+      updateStatsUI();
+      renderShop();
+      saveState();
+      showToast(`Giải khối #${state.blocksSolved}! +${reward.toFixed(8)} BTC`, true);
+    }
+
+    bigBtcBtn.addEventListener('click', (e) => {
+      if (!state.isMining) {
+        startBtn.click();
+        return;
+      }
+      playSound('tap');
+      vibrateDevice(15);
+      state.progress += 3;
+      spawnFloatingText('+3% ⚡', e.clientX || window.innerWidth / 2, e.clientY || 240, '#7dd3fc');
+      if (state.progress >= 100) {
+        completeBlock();
+      }
+      progressFill.style.width = `${Math.min(100, state.progress)}%`;
+      progressPercent.textContent = `${Math.floor(state.progress)}%`;
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (state.isMining) return;
+      state.isMining = true;
+      miningCard.classList.add('mining-active');
+      statusBadge.classList.remove('idle');
+      if (state.boostActive) statusBadge.classList.add('boost');
+      statusText.textContent = state.boostActive ? 'Boost x2' : 'Đang đào';
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+      playSound('click');
+      vibrateDevice(25);
+      updateStatsUI();
+      renderLeaderboard();
+      showToast('Đã khởi động xưởng đào Giáng Sinh!');
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (!state.isMining) return;
+      state.isMining = false;
+      miningCard.classList.remove('mining-active');
+      statusBadge.classList.remove('boost');
+      statusBadge.classList.add('idle');
+      statusText.textContent = 'Tạm dừng';
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      playSound('click');
+      updateStatsUI();
+      renderLeaderboard();
+      showToast('Đã tạm dừng đào');
+    });
+
+    boostBtn.addEventListener('click', () => {
+      if (state.boostActive) return;
+      const dur = getBoostDuration();
+      state.boostActive = true;
+      state.boostTimer = dur;
+      state.boostCount += 1;
+      boostBtn.disabled = true;
+      if (state.isMining) {
+        statusBadge.classList.add('boost');
+        statusText.textContent = 'Boost x2';
+      }
+      playSound('boost');
+      vibrateDevice(40);
+      updateStatsUI();
+      checkAndRenderQuests();
+      renderShop();
+      saveState();
+      showToast(`Tuần lộc tăng tốc x2 trong ${dur} giây!`, true);
+    });
+
+
+
+    // Gift Event
+    let goldenTimeout = null;
+    function triggerGoldenBlock() {
+      if (!state.isMining || goldenEventBanner.classList.contains('active')) return;
+      goldenEventBanner.classList.add('active');
+      playSound('upgrade');
+      goldenTimeout = setTimeout(() => {
+        goldenEventBanner.classList.remove('active');
+      }, 10000);
+    }
+
+    claimGoldenBtn.addEventListener('click', (e) => {
+      if (!goldenEventBanner.classList.contains('active')) return;
+      clearTimeout(goldenTimeout);
+      goldenEventBanner.classList.remove('active');
+      const bonus = 0.00001200;
+      state.balance = Number((state.balance + bonus).toFixed(8));
+      state.totalEarned = Number((state.totalEarned + bonus).toFixed(8));
+      state.sessionMined = Number((state.sessionMined + bonus).toFixed(8));
+      addHistory(bonus, 'Hộp Quà Noel');
+      spawnFloatingText(`🎁 +${bonus.toFixed(8)} BTC`, e.clientX, e.clientY, '#4ade80');
+      playSound('block');
+      vibrateDevice(50);
+      updateStatsUI();
+      renderShop();
+      renderLeaderboard();
+      checkAndRenderQuests();
+      saveState();
+      showToast(`Mở hộp quà thành công! +${bonus.toFixed(8)} BTC`, true);
+    });
+
+    // Tabs
+    document.querySelectorAll('.lb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        playSound('click');
+        document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.activeTab = tab.dataset.tab;
+        renderLeaderboard();
+      });
+    });
+
+    // Christmas Login / Profile Modal
+    const profileModal = document.getElementById('profileModal');
+    const nameInput = document.getElementById('nameInput');
+    const avatarPicker = document.getElementById('avatarPicker');
+    let selectedColor = 0;
+
+    function renderAvatarPicker() {
+      avatarPicker.innerHTML = AVATAR_COLORS.map((c, i) => `
+        <div class="avatar-option ${i === selectedColor ? 'selected' : ''}" style="background:${c}" data-idx="${i}">
+          ${(nameInput.value || state.name).charAt(0).toUpperCase()}
+        </div>
+      `).join('');
+      avatarPicker.querySelectorAll('.avatar-option').forEach(el => {
+        el.addEventListener('click', () => {
+          playSound('click');
+          selectedColor = Number(el.dataset.idx);
+          renderAvatarPicker();
+        });
+      });
+    }
+
+    function openProfileModal() {
+      playSound('click');
+      nameInput.value = state.name;
+      selectedColor = state.colorIndex;
+      updateProfileUI();
+      renderAvatarPicker();
+      profileModal.classList.add('active');
+      setTimeout(() => nameInput.focus(), 60);
+    }
+
+    document.getElementById('playerTag').addEventListener('click', openProfileModal);
+    document.getElementById('closeModalBtn').addEventListener('click', () => profileModal.classList.remove('active'));
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const val = nameInput.value.trim();
+      if (!val) { showToast('Hãy nhập biệt danh trước khi lưu.', false); nameInput.focus(); return; }
+      state.name = val.slice(0, 16);
+      state.colorIndex = selectedColor;
+      state.hasLoggedIn = true;
+      playSound('upgrade');
+      updateProfileUI();
+      renderLeaderboard();
+      saveState();
+      profileModal.classList.remove('active');
+      showToast(`Chào mừng thợ đào ${state.name}! 🎄`, true);
+    });
+
+    // Autosave: keep profile, upgrades, rewards and current block progress on this browser.
+    let lastAutoSave = 0;
+    setInterval(() => {
+      const now = Date.now();
+      if (now - lastAutoSave >= 2500) { saveState(); lastAutoSave = now; }
+    }, 1000);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+
+    // Main loop
+    setInterval(() => {
+      if (state.boostActive) {
+        state.boostTimer -= 0.1;
+        boostText.textContent = `Boost x2 (${Math.ceil(state.boostTimer)}s)`;
+        if (state.boostTimer <= 0) {
+          state.boostActive = false;
+          boostBtn.disabled = false;
+          boostText.textContent = 'Tuần lộc Boost x2';
+          if (state.isMining) {
+            statusBadge.classList.remove('boost');
+            statusText.textContent = 'Đang đào';
+          }
+          updateStatsUI();
+        }
+      }
+
+      if (state.isMining) {
+        const duration = getBlockDuration();
+        const step = 100 / (duration * 10);
+        state.progress += step;
+
+        if (state.progress >= 100) {
+          completeBlock();
+        } else {
+          progressFill.style.width = `${Math.min(100, state.progress)}%`;
+          progressPercent.textContent = `${Math.floor(state.progress)}%`;
+        }
+      }
+    }, 100);
+
+    setInterval(() => {
+      const randomBot = state.bots[Math.floor(Math.random() * state.bots.length)];
+      if (randomBot.status !== 'Đang nghỉ') {
+        const gain = randomBot.status === 'Đang tăng tốc' ? 0.00000250 : 0.00000125;
+        randomBot.total = Number((randomBot.total + gain).toFixed(8));
+        randomBot.session = Number((randomBot.session + gain).toFixed(8));
+        renderLeaderboard();
+      }
+    }, 3500);
+
+    setInterval(() => {
+      if (Math.random() < 0.45) triggerGoldenBlock();
+    }, 32000);
+
+    // Init
+    initSnowfall();
+    document.querySelectorAll('.lb-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === state.activeTab));
+    progressFill.style.width = `${Math.min(100, state.progress)}%`;
+    progressPercent.textContent = `${Math.floor(state.progress)}%`;
+    updateSoundUI();
+    updateProfileUI();
+    renderHistory();
+    updateStatsUI();
+    renderShop();
+    renderLeaderboard();
+    checkAndRenderQuests();
+
+    if (!state.hasLoggedIn) {
+      setTimeout(openProfileModal, 250);
+    }
+  </script>
+</body>
+</html>
